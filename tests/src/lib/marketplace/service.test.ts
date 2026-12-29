@@ -14,6 +14,9 @@ import {
   preferDistinctSkills,
 } from "@/lib/marketplace";
 
+/** Position of the shared-skills bundle used by these fixtures. */
+const SHARED = PLUGINS.findIndex((plugin) => plugin.pluginName === "shared-skills");
+
 /** Stable skill fixtures for marketplace summary tests. */
 const skills: SkillEntry[] = [
   {
@@ -66,19 +69,19 @@ describe("buildMarketplacePluginSummaries", () => {
     // version. The summary builder must surface the catalog version so the
     // homepage, marketplace.json, and bundle download URLs stay in lockstep
     // even if the upstream GitHub release tag or plugin.json lags behind.
-    const sharedSkillsCatalogVersion = PLUGINS[0]!.version!;
+    const sharedSkillsCatalogVersion = PLUGINS[SHARED]!.version!;
 
-    const summaries = buildMarketplacePluginSummaries(skills, metas);
-    expect(summaries[0]?.skillCount).toBe(2);
-    expect(summaries[0]?.meta?.version).toBe(sharedSkillsCatalogVersion);
-    expect(summaries[0]?.installCommand).toContain("/plugin install");
-    expect(summaries[0]?.npxSkillsInstallCommand).toBe(
+    const summaries = buildMarketplacePluginSummaries(skills, [...Array(SHARED).fill(null), ...metas]);
+    expect(summaries[SHARED]?.skillCount).toBe(2);
+    expect(summaries[SHARED]?.meta?.version).toBe(sharedSkillsCatalogVersion);
+    expect(summaries[SHARED]?.installCommand).toContain("/plugin install");
+    expect(summaries[SHARED]?.npxSkillsInstallCommand).toBe(
       "npx skills add alisonaquinas/llm-shared-skills --skill '*' -g -y"
     );
-    expect(summaries[0]?.npxSkillsListCommand).toBe(
+    expect(summaries[SHARED]?.npxSkillsListCommand).toBe(
       "npx skills add alisonaquinas/llm-shared-skills --list"
     );
-    expect(summaries[0]?.bundleUrl).toBe(
+    expect(summaries[SHARED]?.bundleUrl).toBe(
       `https://github.com/alisonaquinas/llm-shared-skills/releases/download/v${sharedSkillsCatalogVersion}/shared-skills-plugin.zip`
     );
   });
@@ -93,16 +96,16 @@ describe("buildMarketplacePluginSummaries", () => {
     // Simulate a catalog entry that has no version pin by clearing it for the
     // duration of the assertion. This keeps the assertion behaviour local and
     // avoids leaking into the other test cases.
-    const originalVersion = PLUGINS[0]!.version;
-    PLUGINS[0]!.version = undefined;
+    const originalVersion = PLUGINS[SHARED]!.version;
+    PLUGINS[SHARED]!.version = undefined;
     try {
-      const summaries = buildMarketplacePluginSummaries(skills, metas);
-      expect(summaries[0]?.meta?.version).toBe("9.9.9");
-      expect(summaries[0]?.bundleUrl).toBe(
+      const summaries = buildMarketplacePluginSummaries(skills, [...Array(SHARED).fill(null), ...metas]);
+      expect(summaries[SHARED]?.meta?.version).toBe("9.9.9");
+      expect(summaries[SHARED]?.bundleUrl).toBe(
         "https://github.com/alisonaquinas/llm-shared-skills/releases/download/v9.9.9/shared-skills-plugin.zip"
       );
     } finally {
-      PLUGINS[0]!.version = originalVersion;
+      PLUGINS[SHARED]!.version = originalVersion;
     }
   });
 
@@ -113,7 +116,7 @@ describe("buildMarketplacePluginSummaries", () => {
     });
     try {
       const summaries = buildMarketplacePluginSummaries(skills, [null, null]);
-      expect(summaries[0]?.bundleUrl).toBeNull();
+      expect(summaries[SHARED]?.bundleUrl).toBeNull();
     } finally {
       PLUGINS.forEach((plugin, index) => {
         plugin.version = originalVersions[index];

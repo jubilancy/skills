@@ -11,6 +11,7 @@
 import type { PluginConfig } from "@/lib/catalog";
 import { PLUGINS } from "@/lib/catalog";
 import { ghFetchJson, ghFetchText } from "./client";
+import { getLocalSkillDetail, listLocalSkills } from "./local-skill-service";
 import { getPluginMeta } from "./plugin-service";
 import type { GitHubDirectoryItem, PluginMeta, SkillDetail, SkillEntry } from "./types";
 
@@ -162,6 +163,10 @@ export async function listSkills(
   plugin: PluginConfig,
   pluginMeta: PluginMeta | null = null
 ): Promise<SkillEntry[]> {
+  if (plugin.local) {
+    return listLocalSkills(plugin);
+  }
+
   try {
     const resolvedPluginMeta = pluginMeta ?? await getPluginMeta(plugin);
     const items = await ghFetchJson<GitHubDirectoryItem[]>(buildContentsApiPath(plugin));
@@ -199,6 +204,10 @@ export async function getSkillDetail(
   skillName: string,
   pluginMeta: PluginMeta | null = null
 ): Promise<SkillDetail> {
+  if (plugin.local) {
+    return getLocalSkillDetail(plugin, skillName);
+  }
+
   const resolvedPluginMeta = pluginMeta ?? await getPluginMeta(plugin);
   const entry: SkillEntry = {
     name: skillName,

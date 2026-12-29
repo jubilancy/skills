@@ -1,13 +1,25 @@
 {
-  "name": "llm-skills",
+  "name": "jubilancy",
   "owner": {
-    "name": "Alison Aquinas"
+    "name": "eliana"
   },
   "metadata": {
-    "description": "Browse Claude Code and Codex skill bundles for CI/CD, software design, docs, and web dev. Install from GitHub in one command.",
-    "version": "1.4.12"
+    "description": "Skills for Claude: small sets of written instructions, one folder each.",
+    "version": "1.0.0"
   },
   "plugins": [
+    {
+      "name": "eliana",
+      "source": {
+        "source": "github",
+        "repo": "jubilancy/skills",
+        "ref": "main"
+      },
+      "description": "Skills eliana wrote for Claude.",
+      "repository": "https://github.com/jubilancy/skills",
+      "category": "personal",
+      "strict": true
+    },
     {
       "name": "shared-skills",
       "source": {

@@ -7,7 +7,6 @@ Contains presentation-focused React components that render data supplied by `src
 ## Public entrypoints
 
 - `CopyButton`
-- `InstallBanner`
 - `MarkdownRenderer`
 - `SkillCard`
 - `SkillGrid`
@@ -27,7 +26,6 @@ Contains presentation-focused React components that render data supplied by `src
 ```plantuml
 @startuml
 class CopyButton
-class InstallBanner
 class MarkdownRenderer
 class SkillCard
 class SkillGrid
@@ -35,7 +33,6 @@ class CommandService
 class SkillFilterService
 class SkillIconService
 
-InstallBanner --> CommandService
 MarkdownRenderer ..> ReactMarkdown : uses
 SkillCard --> CommandService
 SkillCard --> SkillIconService

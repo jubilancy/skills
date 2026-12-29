@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "npm run marketplace:generate -- .claude-plugin/marketplace.json out/marketplace.json && npm run codex-marketplace:generate -- .agents/plugins/marketplace.json out/codex-marketplace.json && npm run rss:generate -- out/rss.xml",
+    "postbuild": "npm run skills:zip && npm run marketplace:generate -- .claude-plugin/marketplace.json out/marketplace.json && npm run codex-marketplace:generate -- .agents/plugins/marketplace.json out/codex-marketplace.json && npm run rss:generate -- out/rss.xml",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
@@ -14,7 +14,8 @@
     "marketplace:generate": "tsx scripts/generate-marketplace-json.ts",
     "marketplace:validate": "tsx scripts/validate-marketplace-json.ts",
     "codex-marketplace:generate": "tsx scripts/generate-codex-marketplace-json.ts",
-    "codex-marketplace:validate": "tsx scripts/validate-codex-marketplace-json.ts"
+    "codex-marketplace:validate": "tsx scripts/validate-codex-marketplace-json.ts",
+    "skills:zip": "tsx scripts/build-skill-zips.ts out/downloads"
   },
   "dependencies": {
     "autoprefixer": "^10.4.27",

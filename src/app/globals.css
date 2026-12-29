@@ -2,33 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #fff8f4;
-  --foreground: #171717;
-  --surface: #ffffff;
-  --surface-subtle: #fff2ea;
-  --border: #ead8cf;
-}
-
-.dark {
-  --background: #14100f;
-  --foreground: #f7f1ee;
-  --surface: #1c1614;
-  --surface-subtle: #291f1c;
-  --border: #3d302c;
-}
-
 html {
   background: var(--background);
 }
 
 body {
   color: var(--foreground);
-  background: radial-gradient(circle at top, rgba(244, 96, 67, 0.08), transparent 36%), var(--background);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
 }
 
 pre,
 code {
   max-width: 100%;
+}
+
+@layer base {
+  h1,
+  h2 {
+    @apply font-title;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand-600 dark:outline-brand-400;
+  }
+}
+
+/* Instrument Serif has one weight; without this, browsers fake a bold. */
+h1,
+h2 {
+  font-weight: 400 !important;
 }

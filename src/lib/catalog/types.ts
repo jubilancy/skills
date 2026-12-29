@@ -59,6 +59,8 @@ export interface PluginConfig {
   version?: string;
   /** Optional repository-relative root that contains published skill directories. */
   skillsRoot?: string;
+  /** True when the skills live in this repository's own skills/ folder and are read from disk. */
+  local?: boolean;
   /** Marketplace-facing description used when richer metadata is unavailable. */
   siteDescription: string;
 }
@@ -77,10 +79,24 @@ export interface FeedSourceConfig {
   enabled?: boolean;
 }
 
+/** Site colors, as hex values. Tailwind's brand scale is generated from the accents. */
+export interface ThemeConfig {
+  /** Link and button color in light mode. */
+  accent: string;
+  /** Link and button color in dark mode. */
+  accentDark: string;
+  /** Page background in light mode. */
+  background: string;
+  /** Page background in dark mode. */
+  backgroundDark: string;
+}
+
 /** Top-level shape of the catalog.json configuration file. */
 export interface CatalogFile {
   /** Marketplace metadata shared by the app and generated artifacts. */
   marketplace: MarketplaceConfig;
+  /** Site colors. */
+  theme?: ThemeConfig;
   /** Optional list of repositories included in the combined RSS feed. */
   feedSources?: FeedSourceConfig[];
   /** List of installable plugins rendered in the marketplace UI. */

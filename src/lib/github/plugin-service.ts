@@ -65,6 +65,10 @@ async function getPluginManifestFile(plugin: PluginConfig): Promise<GitHubConten
  * @returns Parsed plugin metadata, or null if the file cannot be read.
  */
 export async function getPluginMeta(plugin: PluginConfig): Promise<PluginMeta | null> {
+  if (plugin.local) {
+    return null;
+  }
+
   try {
     const file = await getPluginManifestFile(plugin);
     const latestReleaseVersion = await getLatestReleaseVersion(plugin);

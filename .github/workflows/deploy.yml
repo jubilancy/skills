@@ -3,98 +3,90 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
-  repository_dispatch:
-    types: [plugin-updated]
 
 concurrency:
-  group: llm-skills-gh-pages
+  group: pages
   cancel-in-progress: false
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      problems: ${{ steps.inbox.outputs.problems }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # The newest commit, not the one that started this run, so uploads made meanwhile are included.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Update catalog.json on plugin-updated dispatch
-        if: github.event_name == 'repository_dispatch' && github.event.action == 'plugin-updated'
-        run: |
-          REPO="${{ github.event.client_payload.repo }}"
-          VERSION="${{ github.event.client_payload.version }}"
-          PLUGIN_REPO="${REPO##*/}"
-          echo "Updating catalog for $PLUGIN_REPO to $VERSION"
-          node -e "
-            const fs = require('fs');
-            const catalog = JSON.parse(fs.readFileSync('catalog.json', 'utf8'));
-            const plugin = catalog.plugins.find(p => p.repo === '$PLUGIN_REPO');
-            if (plugin) {
-              plugin.ref = 'v$VERSION';
-              plugin.version = '$VERSION';
-              console.log('Updated', plugin.pluginName, 'to', '$VERSION');
-            } else {
-              console.log('No plugin found for repo $PLUGIN_REPO');
-            }
-            fs.writeFileSync('catalog.json', JSON.stringify(catalog, null, 2) + '\n');
-          "
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add catalog.json
-          git diff --staged --quiet || git commit -m "chore(catalog): pin $PLUGIN_REPO to v$VERSION"
-          git push
+      - name: Move uploads from inbox/ into skills/
+        id: inbox
+        run: npx tsx scripts/unpack-inbox.ts
 
+      # postbuild also packs the skill ZIPs and regenerates both marketplace files.
       - name: Build static export
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate marketplace.json files
-        run: npm run marketplace:generate -- .claude-plugin/marketplace.json out/marketplace.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm run marketplace:validate
+      - run: npm run codex-marketplace:validate
 
-      - name: Generate Codex marketplace.json files
-        run: npm run codex-marketplace:generate -- .agents/plugins/marketplace.json out/codex-marketplace.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate RSS feed
-        run: npm run rss:generate -- out/rss.xml
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Validate marketplace.json
-        run: npm run marketplace:validate
-
-      - name: Validate Codex marketplace.json
-        run: npm run codex-marketplace:validate
-
-      - name: Add .nojekyll
-        run: touch out/.nojekyll
-
-      - name: Deploy to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
+      - uses: actions/upload-pages-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
-          publish_branch: gh-pages
-          cname: llm-skills.alisonaquinas.com
+          path: out
+
+      # Also saves the files generated from catalog.json, so it can be edited in the browser.
+      - name: Commit new skills and regenerated files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add skills inbox .claude-plugin/marketplace.json .agents/plugins/marketplace.json
+          git diff --staged --quiet && exit 0
+          git commit -m "${MESSAGE:-Regenerate marketplace files from catalog.json}"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+          done
+          exit 1
+        env:
+          MESSAGE: ${{ steps.inbox.outputs.message }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Runs last, so one bad upload never holds back the others. Failing makes GitHub send an email.
+  report:
+    name: Uploads that couldn't be added
+    needs: [build, deploy]
+    if: needs.build.outputs.problems
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          jq -r '.[] | gsub("[\r\n]"; " ") | "::error::" + .' <<< "$PROBLEMS"
+          exit 1
+        env:
+          PROBLEMS: ${{ needs.build.outputs.problems }}

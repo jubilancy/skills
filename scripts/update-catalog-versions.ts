@@ -293,6 +293,8 @@ async function resolveRequestedUpdates(catalog: CatalogFile, options: CliOptions
 
   const updates = new Map<string, string>();
   for (const plugin of catalog.plugins) {
+    // Skills in this repository are unversioned: every commit is an update.
+    if (plugin.local) continue;
     updates.set(plugin.pluginName, await fetchLatestVersion(plugin));
   }
   return updates;

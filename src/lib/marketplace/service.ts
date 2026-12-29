@@ -60,14 +60,16 @@ export function countSkillsByPlugin(skills: SkillEntry[]): Map<string, number> {
 /**
  * Collapses duplicate skill names so the marketplace card grid shows one preferred entry.
  *
- * Preference follows plugin catalog order from most specific to most general, which means
+ * Skills from this repository always win. Otherwise preference follows plugin catalog order from most specific to most general, which means
  * later plugin entries win over earlier ones when they publish the same skill name.
  *
  * @param skills Flattened skill entries from all configured plugins.
  * @returns Unique skill entries keyed by skill name.
  */
 export function preferDistinctSkills(skills: SkillEntry[]): SkillEntry[] {
-  const pluginPriority = new Map(PLUGINS.map((plugin, index) => [plugin.repo, index]));
+  const pluginPriority = new Map(
+    PLUGINS.map((plugin, index) => [plugin.repo, plugin.local ? Number.MAX_SAFE_INTEGER : index])
+  );
   const preferredByName = new Map<string, SkillEntry>();
 
   for (const skill of skills) {

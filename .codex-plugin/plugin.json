@@ -1,0 +1,6 @@
+{
+  "name": "eliana",
+  "version": "1.0.0",
+  "description": "Skills eliana wrote for Claude.",
+  "skills": "./skills/"
+}

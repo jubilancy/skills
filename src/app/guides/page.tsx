@@ -123,7 +123,7 @@ export default function GuidesIndexPage() {
 
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
         <Link href="/" className="hover:text-gray-700 dark:hover:text-gray-200">
-          Marketplace
+          Home
         </Link>
         <span>/</span>
         <span className="font-medium text-gray-700 dark:text-gray-200">Learn</span>
@@ -135,7 +135,7 @@ export default function GuidesIndexPage() {
       <p className="mb-8 text-lg text-gray-600 dark:text-gray-300">
         Long-form guides that go deeper than the catalog. Start with the explainer if
         skills are new to you, then move on to installation, curated picks, and the
-        case for a marketplace.
+        case for a marketplace. Written by Alison Aquinas for the site this one is built from.
       </p>
 
       <ul className="mb-8 space-y-5">

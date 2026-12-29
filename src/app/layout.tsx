@@ -12,14 +12,13 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Footer from "@/components/Footer";
 import MobileHeaderMenu, { type MobileHeaderMenuItem } from "@/components/MobileHeaderMenu";
-import { BrandBug, RssIcon } from "@/components/SiteIcons";
 import StructuredData from "@/components/StructuredData";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
-import { MARKETPLACE } from "@/lib/catalog";
+import { ADD_SKILL_URL, MARKETPLACE } from "@/lib/catalog";
 import {
   SEO_KEYWORDS,
   buildOrganizationStructuredData,
@@ -30,11 +29,19 @@ import {
 } from "@/lib/seo";
 import { getThemeBootstrapScript } from "@/lib/theme";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+/** Body face. */
+const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+
+/** Title face. It has a single weight. */
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: "400",
+  variable: "--font-title",
   display: "swap",
 });
+
+/** Code face. */
+const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 
 /**
  * Static metadata used by Next.js during build and export.
@@ -43,7 +50,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(MARKETPLACE.siteUrl),
   title: {
     template: `%s | ${MARKETPLACE.title}`,
-    default: `${MARKETPLACE.title} for Claude Code and Codex`,
+    default: MARKETPLACE.title,
   },
   description: MARKETPLACE.description,
   applicationName: MARKETPLACE.title,
@@ -53,7 +60,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: getHomeUrl() + "favicon.png", type: "image/png" }],
     shortcut: [{ url: getHomeUrl() + "favicon.png", type: "image/png" }],
-    apple: [{ url: getHomeUrl() + "branding/iphone-favicon.png", type: "image/png" }],
+    apple: [{ url: getHomeUrl() + "favicon.png", type: "image/png" }],
   },
   alternates: {
     canonical: getHomeUrl(),
@@ -103,9 +110,9 @@ export const metadata: Metadata = {
  * Precomputed mobile-only navigation entries that move out of the header row on phones.
  */
 const MOBILE_MENU_ITEMS: MobileHeaderMenuItem[] = [
-  { key: "skills", href: "/skills", label: "Browse skills", iconKey: "skills", isExternal: false },
+  { key: "skills", href: "/skills", label: "All skills", iconKey: "skills", isExternal: false },
   { key: "guides", href: "/guides", label: "Learn", iconKey: "guides", isExternal: false },
-  { key: "rss", href: getRssUrl(), label: "RSS feed", iconKey: "rss", isExternal: true },
+  { key: "add", href: ADD_SKILL_URL, label: "Add a skill", iconKey: "add", isExternal: true },
 ];
 
 /**
@@ -116,8 +123,8 @@ const MOBILE_MENU_ITEMS: MobileHeaderMenuItem[] = [
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={plusJakartaSans.variable}>
-      <body suppressHydrationWarning className="min-h-screen overflow-x-hidden text-gray-950 dark:text-gray-100">
+    <html lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable}`}>
+      <body suppressHydrationWarning className="min-h-screen overflow-x-hidden font-sans text-gray-950 dark:text-gray-100">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-gray-900 focus:shadow-lg dark:focus:bg-stone-950 dark:focus:text-white"
@@ -126,46 +133,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <script dangerouslySetInnerHTML={{ __html: getThemeBootstrapScript() }} />
         <StructuredData data={[buildOrganizationStructuredData(), buildWebsiteStructuredData()]} />
-        <header className="sticky top-0 z-10 border-b border-stone-200 bg-white/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
-          <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-3 sm:px-5 md:items-center md:px-6">
-            <Link href="/" className="min-w-0 flex-1 text-gray-900 no-underline dark:text-white md:flex-none">
-              <span className="flex items-center gap-3">
-                <BrandBug className="h-9 w-9 shrink-0" />
-                <span className="min-w-0 text-base font-semibold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-lg">
-                  {MARKETPLACE.title}
-                </span>
-              </span>
-            </Link>
-
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <nav className="hidden items-center justify-end gap-1 text-sm text-gray-500 dark:text-gray-400 md:flex">
-                <Link
-                  href="/skills"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-800 dark:text-gray-300 dark:hover:bg-brand-950/50 dark:hover:text-brand-100"
-                >
-                  Skills
-                </Link>
-                <Link
-                  href="/guides"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-800 dark:text-gray-300 dark:hover:bg-brand-950/50 dark:hover:text-brand-100"
-                >
-                  Learn
-                </Link>
-                <a
-                  href={getRssUrl()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-brand-700 transition-colors hover:bg-brand-50 hover:text-brand-800 dark:text-brand-200 dark:hover:bg-brand-950/50 dark:hover:text-brand-100"
-                  aria-label="Open the combined RSS feed"
-                >
-                  <RssIcon className="h-4 w-4" />
-                  <span>RSS</span>
-                </a>
-              </nav>
-              <ThemeToggle />
-              <MobileHeaderMenu items={MOBILE_MENU_ITEMS} />
-            </div>
+        <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <Link href="/" className="inline-flex min-h-11 items-center font-bold text-gray-900 dark:text-white">
+            {MARKETPLACE.title}
+          </Link>
+          <div className="flex items-center gap-2">
+            <nav className="hidden items-center text-sm text-gray-600 dark:text-gray-300 md:flex">
+              <Link href="/skills" className="inline-flex min-h-11 items-center px-3 hover:text-brand-700 dark:hover:text-brand-300">
+                All skills
+              </Link>
+              <Link href="/guides" className="inline-flex min-h-11 items-center px-3 hover:text-brand-700 dark:hover:text-brand-300">
+                Learn
+              </Link>
+              <a href={ADD_SKILL_URL} className="inline-flex min-h-11 items-center px-3 hover:text-brand-700 dark:hover:text-brand-300">
+                Add a skill
+              </a>
+            </nav>
+            <ThemeToggle />
+            <MobileHeaderMenu items={MOBILE_MENU_ITEMS} />
           </div>
         </header>
-        <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8 md:px-6">{children}</main>
+        <main id="main-content" className="mx-auto max-w-6xl px-4 py-4 sm:px-6">{children}</main>
         <Footer />
       </body>
     </html>

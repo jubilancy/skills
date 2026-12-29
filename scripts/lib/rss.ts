@@ -321,7 +321,7 @@ export function buildRssDocument(items: ReleaseItem[], market: MarketplaceConfig
   <channel>
     <title>${escapeXml(`${market.title} Releases`)}</title>
     <link>${escapeXml(market.siteUrl)}</link>
-    <description>${escapeXml("Combined release notes feed for the llm-skills marketplace ecosystem.")}</description>
+    <description>${escapeXml("Release notes from the skill bundles listed on this site.")}</description>
     <language>en-us</language>
     <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>
     <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />

@@ -4,3 +4,5 @@
 export { buildSkillSearchHaystack, filterSkills, getRepoFilterLabel } from "./filter";
 export type { SkillFilterInput } from "./filter";
 export { getSkillIcon } from "./icons";
+export { firstSentence, parseSkillFile } from "./frontmatter";
+export type { ParsedSkillFile } from "./frontmatter";

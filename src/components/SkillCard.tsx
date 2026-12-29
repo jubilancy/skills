@@ -10,7 +10,7 @@
 import Link from "next/link";
 import type { SkillEntry } from "@/lib/github";
 import { getNpxSkillsSkillInstallCommand } from "@/lib/commands";
-import { getSkillIcon } from "@/lib/skills";
+import { firstSentence, getSkillIcon } from "@/lib/skills";
 import CopyButton from "./CopyButton";
 import { DownloadIcon } from "./SiteIcons";
 
@@ -49,6 +49,11 @@ export default function SkillCard({ skill }: SkillCardProps) {
               {skill.repo.label}
             </span>
           </div>
+          {skill.description ? (
+            <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
+              {firstSentence(skill.description)}
+            </p>
+          ) : null}
           <div className="mt-2 flex items-center gap-2">
             <div className="min-w-0 flex-1 rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-gray-800/80">
               <p
@@ -72,7 +77,7 @@ export default function SkillCard({ skill }: SkillCardProps) {
           {skill.downloadUrl ? (
             <a
               href={skill.downloadUrl}
-              aria-label={`Download ${skill.name}-skill.zip`}
+              aria-label={`Download ${skill.name}`}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-brand-500 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300 dark:hover:border-brand-400 dark:hover:text-brand-300"
             >
               <DownloadIcon className="h-4 w-4" />
