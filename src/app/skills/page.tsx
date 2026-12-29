@@ -66,7 +66,7 @@ export default async function AllSkillsPage() {
 
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
         <Link href="/" className="hover:text-gray-700 dark:hover:text-gray-200">
-          Marketplace
+          Home
         </Link>
         <span>/</span>
         <span className="font-medium text-gray-700 dark:text-gray-200">All skills</span>
@@ -74,11 +74,10 @@ export default async function AllSkillsPage() {
 
       <section className="mb-8 max-w-4xl">
         <h1 className="mb-3 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
-          Browse every skill in the marketplace
+          All skills
         </h1>
         <p className="text-base leading-7 text-gray-600 dark:text-gray-300 sm:text-lg">
-          {allSkills.length} skills across {pluginSummaries.length} bundles. Search by name
-          or filter by bundle to find the skills you need for Claude Code or Codex.
+          {allSkills.length} skills in {pluginSummaries.length} bundles, eliana&apos;s and Alison Aquinas&apos;s.
         </p>
       </section>
 

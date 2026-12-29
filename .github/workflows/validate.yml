@@ -1,8 +1,6 @@
 name: Validate
 
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -33,18 +31,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit tests
+        run: npm test
+
       - name: Build static export
         run: npm run build
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate marketplace.json files
-        run: npm run marketplace:generate -- .claude-plugin/marketplace.json out/marketplace.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate Codex marketplace.json files
-        run: npm run codex-marketplace:generate -- .agents/plugins/marketplace.json out/codex-marketplace.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

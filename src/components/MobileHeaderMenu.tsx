@@ -12,8 +12,9 @@
  * - stays client-only because it manages browser events and transient menu state
  * - resolves icons internally via a string key — callers do not pass component references
  */
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpenIcon, CloseIcon, GitHubIcon, GridIcon, MenuIcon, RssIcon } from "@/components/SiteIcons";
+import { BookOpenIcon, CloseIcon, GitHubIcon, GridIcon, MenuIcon, PlusIcon, RssIcon } from "@/components/SiteIcons";
 
 /**
  * Icon registry keyed by stable string tokens.
@@ -22,6 +23,7 @@ import { BookOpenIcon, CloseIcon, GitHubIcon, GridIcon, MenuIcon, RssIcon } from
 const ITEM_ICONS = {
   skills: GridIcon,
   guides: BookOpenIcon,
+  add: PlusIcon,
   rss: RssIcon,
   github: GitHubIcon,
 } as const;
@@ -121,7 +123,7 @@ export default function MobileHeaderMenu({ items }: MobileHeaderMenuProps) {
             const ItemIcon = ITEM_ICONS[iconKey];
             const itemClass = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-brand-50 hover:text-brand-700 dark:text-gray-200 dark:hover:bg-brand-950/40 dark:hover:text-brand-100";
             return (
-              <a
+              <Link
                 key={key}
                 href={href}
                 {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -131,7 +133,7 @@ export default function MobileHeaderMenu({ items }: MobileHeaderMenuProps) {
               >
                 <ItemIcon className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 break-words">{label}</span>
-              </a>
+              </Link>
             );
           })}
         </div>

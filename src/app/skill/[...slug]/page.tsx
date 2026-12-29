@@ -24,6 +24,7 @@ import {
   getSkillInvocation,
 } from "@/lib/commands";
 import { getAllSkills, getSkillDetail } from "@/lib/github";
+import { parseSkillFile } from "@/lib/skills";
 import { createSkillRouteParams, parseSkillRoute } from "@/lib/routes";
 import {
   buildSkillDescription,
@@ -97,7 +98,7 @@ export default async function SkillPage({ params }: PageProps) {
       <StructuredData data={buildSkillStructuredData(skill)} />
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
         <Link href="/" className="hover:text-gray-700 dark:hover:text-gray-200">
-          Marketplace
+          Home
         </Link>
         <span>/</span>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${plugin.color}`}>
@@ -125,6 +126,21 @@ export default async function SkillPage({ params }: PageProps) {
           >
             View on GitHub ↗
           </a>
+          {plugin.local ? (
+            <a
+              href={`${pluginRepoUrl}/edit/${pluginRef}/${skill.path}/SKILL.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 hover:text-brand-600 dark:hover:text-brand-300"
+            >
+              Edit ↗
+            </a>
+          ) : null}
+        </div>
+        {skill.description ? (
+          <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">{skill.description}</p>
+        ) : null}
+        <div>
         </div>
       </div>
 
@@ -151,6 +167,16 @@ export default async function SkillPage({ params }: PageProps) {
       <section className="mb-8 space-y-3">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Install</h2>
 
+        {skill.downloadUrl ? (
+          <a
+            href={skill.downloadUrl}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-100 dark:border-brand-900/70 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:border-brand-700 dark:hover:bg-brand-950/70 sm:w-auto"
+          >
+            <DownloadIcon className="h-4 w-4" />
+            <span>Download {route.skillName}.zip</span>
+          </a>
+        ) : null}
+
         <div className="rounded-xl bg-gray-900 p-4 dark:bg-black">
           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="font-mono text-xs text-gray-400">Install only this skill with npx skills</span>
@@ -170,16 +196,6 @@ export default async function SkillPage({ params }: PageProps) {
             <pre className="min-w-max whitespace-nowrap font-mono text-sm text-gray-100">{installCommand}</pre>
           </div>
         </div>
-
-        {skill.downloadUrl ? (
-          <a
-            href={skill.downloadUrl}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-100 dark:border-brand-900/70 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:border-brand-700 dark:hover:bg-brand-950/70 sm:w-auto"
-          >
-            <DownloadIcon className="h-4 w-4" />
-            <span>Download {route.skillName}-skill.zip</span>
-          </a>
-        ) : null}
 
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm leading-6 text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
           This skill is bundled inside <strong className="text-gray-800 dark:text-white">{plugin.pluginName}</strong>.
@@ -219,7 +235,7 @@ export default async function SkillPage({ params }: PageProps) {
             <CopyButton text={skill.readme} label="Copy raw" />
           </div>
           <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900 sm:p-6">
-            <MarkdownRenderer content={skill.readme} />
+            <MarkdownRenderer content={parseSkillFile(skill.readme).body} />
           </div>
         </section>
       ) : null}
@@ -228,7 +244,7 @@ export default async function SkillPage({ params }: PageProps) {
         href="/"
         className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
       >
-        ← Back to marketplace
+        ← All skills
       </Link>
     </div>
   );

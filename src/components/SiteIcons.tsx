@@ -12,23 +12,18 @@
  */
 
 import type { SVGProps } from "react";
-import { buildPublicAssetPath } from "@/lib/seo";
 
 /**
- * Renders Alison Aquinas' actual branded site bug.
+ * Presents a plus sign for actions that add something.
  *
- * @param className Optional utility classes that size and position the rendered mark.
- * @returns Branded bug image sourced from the vendored web asset.
+ * @param props Shared SVG presentation properties.
+ * @returns Plus SVG mark sized by the caller.
  */
-export function BrandBug({ className }: { className?: string }) {
+export function PlusIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <img
-      src={buildPublicAssetPath("alison-bug.svg")}
-      alt="Alison Aquinas logo"
-      width={40}
-      height={40}
-      className={className}
-    />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }
 

@@ -24,7 +24,7 @@ export interface SkillFilterInput {
  * @returns Lower-cased text used by the query matcher.
  */
 export function buildSkillSearchHaystack(skill: SkillEntry): string {
-  return [skill.name, skill.repo.label, skill.repo.pluginName, skill.repo.repo]
+  return [skill.name, skill.description ?? "", skill.repo.label, skill.repo.pluginName, skill.repo.repo]
     .join(" ")
     .toLowerCase();
 }

@@ -1,25 +1,24 @@
 {
   "marketplace": {
-    "name": "llm-skills",
-    "title": "Alison's LLM Skills Marketplace",
-    "description": "Browse Claude Code and Codex skill bundles for CI/CD, software design, docs, and web dev. Install from GitHub in one command.",
-    "version": "1.4.12",
+    "name": "jubilancy",
+    "title": "eliana's skills",
+    "description": "Skills for Claude: small sets of written instructions, one folder each.",
+    "version": "1.0.0",
     "owner": {
-      "name": "Alison Aquinas"
+      "name": "eliana"
     },
-    "githubRepo": "alisonaquinas/llm-skills",
-    "githubUrl": "https://github.com/alisonaquinas/llm-skills",
-    "siteUrl": "https://llm-skills.alisonaquinas.com",
-    "marketplaceJsonUrl": "https://llm-skills.alisonaquinas.com/marketplace.json"
+    "githubRepo": "jubilancy/skills",
+    "githubUrl": "https://github.com/jubilancy/skills",
+    "siteUrl": "https://notes.glosse.me/skills",
+    "marketplaceJsonUrl": "https://notes.glosse.me/skills/marketplace.json"
+  },
+  "theme": {
+    "accent": "#005032",
+    "accentDark": "#00a265",
+    "background": "#f7f2e8",
+    "backgroundDark": "#0c1211"
   },
   "feedSources": [
-    {
-      "owner": "alisonaquinas",
-      "repo": "llm-skills",
-      "label": "Marketplace",
-      "ref": "main",
-      "enabled": true
-    },
     {
       "owner": "alisonaquinas",
       "repo": "llm-ci-dev",
@@ -57,6 +56,17 @@
     }
   ],
   "plugins": [
+    {
+      "pluginName": "eliana",
+      "owner": "jubilancy",
+      "repo": "skills",
+      "local": true,
+      "label": "eliana's skills",
+      "category": "personal",
+      "color": "bg-brand-100 text-brand-800",
+      "ref": "main",
+      "siteDescription": "Skills eliana wrote for Claude."
+    },
     {
       "pluginName": "shared-skills",
       "owner": "alisonaquinas",

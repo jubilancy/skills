@@ -19,7 +19,7 @@ import {
 } from "@/lib/commands";
 
 /** Stable fixture from the published marketplace catalog. */
-const sharedSkillsPlugin = PLUGINS[0]!;
+const sharedSkillsPlugin = PLUGINS.find((plugin) => plugin.pluginName === "shared-skills")!;
 
 describe("marketplace command helpers", () => {
   /** Ensures existing marketplace registration commands keep their public shape. */
@@ -35,7 +35,7 @@ describe("plugin command helpers", () => {
   /** Ensures legacy plugin installs are still available for Claude Code users. */
   it("builds Claude Code plugin install commands", () => {
     expect(getPluginInstallCommand(sharedSkillsPlugin)).toBe(
-      "/plugin install shared-skills@llm-skills",
+      "/plugin install shared-skills@jubilancy",
     );
   });
 
@@ -72,7 +72,7 @@ describe("plugin command helpers", () => {
     const commands = getNpxSkillsAllBundlesInstallCommands(PLUGINS).split("\n");
 
     expect(commands).toHaveLength(PLUGINS.length);
-    expect(commands[0]).toBe(
+    expect(commands[PLUGINS.indexOf(sharedSkillsPlugin)]).toBe(
       "npx skills add alisonaquinas/llm-shared-skills --skill '*' -g -y",
     );
     expect(commands.at(-1)).toBe(

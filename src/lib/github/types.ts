@@ -33,8 +33,10 @@ export interface SkillEntry {
   path: string;
   /** Owning plugin configuration. */
   repo: import("@/lib/catalog").PluginConfig;
-  /** Direct GitHub release asset URL for the per-skill ZIP bundle when available. */
+  /** Direct URL for the per-skill ZIP when available. */
   downloadUrl: string | null;
+  /** Description from the SKILL.md frontmatter, known only for skills in this repository. */
+  description?: string;
 }
 
 /** Full skill payload used by the skill detail page. */

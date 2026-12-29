@@ -26,7 +26,7 @@ export const SEO_KEYWORDS = [
 ];
 
 /** Relative path to the default social preview image published by the site. */
-export const SOCIAL_PREVIEW_IMAGE_PATH = "marketplace-preview.svg";
+export const SOCIAL_PREVIEW_IMAGE_PATH = "social-preview.png";
 
 /**
  * Builds an absolute site URL from a repository-relative public path.
@@ -155,12 +155,12 @@ export function getHomeDescription(): string {
 export function buildOrganizationStructuredData(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "Person",
     "@id": `${getHomeUrl()}#organization`,
     name: MARKETPLACE.owner.name,
     url: getHomeUrl(),
-    logo: buildSiteUrl("branding/logo-color-no-background.png"),
-    sameAs: [MARKETPLACE.githubUrl, "https://www.alisonquinas.com/", "https://www.linkedin.com/in/alisonaquinas/"],
+    image: buildSiteUrl("favicon.png"),
+    sameAs: [MARKETPLACE.githubUrl, "https://glosse.me/", "https://github.com/jubilancy"],
   };
 }
 
@@ -263,8 +263,9 @@ export function buildGuideArticleStructuredData(params: {
       "@id": `${getHomeUrl()}#organization`,
     },
     author: {
-      "@type": "Organization",
-      name: MARKETPLACE.owner.name,
+      "@type": "Person",
+      name: "Alison Aquinas",
+      url: "https://github.com/alisonaquinas",
     },
   };
 }

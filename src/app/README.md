@@ -31,11 +31,9 @@ class SkillPage
 class MarketplaceService
 class SkillRouteParser
 class SkillQueryService
-class InstallBanner
 class SkillGrid
 
 MarketplacePage --> MarketplaceService
-MarketplacePage --> InstallBanner
 MarketplacePage --> SkillGrid
 SkillPage --> SkillRouteParser
 SkillPage --> SkillQueryService

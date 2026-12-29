@@ -11,13 +11,14 @@ export type {
   MarketplaceConfig,
   MarketplaceOwner,
   PluginConfig,
+  ThemeConfig,
 } from "./types";
 export { CATALOG } from "./data";
 export {
+  ADD_SKILL_URL,
   FEED_SOURCES,
   MARKETPLACE,
   PLUGINS,
-  buildAllPluginsBundleUrl,
   findPluginByRepo,
   getEnabledFeedSources,
   getPluginRepoUrl,

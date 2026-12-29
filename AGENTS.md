@@ -4,17 +4,25 @@ This file describes how AI coding agents should work with this repository.
 
 ## What this repo is
 
-A static Next.js 15 marketplace that lists and documents LLM skill packages
-sourced from upstream GitHub repositories and publishes static ecosystem artifacts,
-including a combined release RSS feed.
+eliana's personal skill library, forked from
+[`alisonaquinas/llm-skills`](https://github.com/alisonaquinas/llm-skills), and the
+static Next.js site that lists it at <https://notes.glosse.me/skills/>.
 
-- [`alisonaquinas/llm-shared-skills`](https://github.com/alisonaquinas/llm-shared-skills) - general-purpose skills (bash, git, docker, aws, ...)
-- [`alisonaquinas/llm-ci-dev`](https://github.com/alisonaquinas/llm-ci-dev) - CI/CD skills (GitHub Actions, GitLab CI, Jenkins, Kubernetes, ...)
-- [`alisonaquinas/llm-skills`](https://github.com/alisonaquinas/llm-skills) - marketplace app and published static artifacts
+- `skills/<name>/SKILL.md` holds eliana's own skills. They are read from disk at build time.
+- The other bundles in `catalog.json` are upstream repositories, read from the GitHub API at build time.
 
-Skill and release data is fetched from the GitHub API at build time and exported as
-static files. The site is published to GitHub Pages at
-`https://alisonaquinas.github.io/llm-skills/`.
+eliana works only in the browser and the Claude app, so nothing eliana has to do
+may depend on a local checkout or a terminal.
+
+## Adding one of eliana's skills
+
+Create `skills/<name>/SKILL.md`, with `name` (same as the folder, lowercase letters,
+digits and hyphens) and `description` (what it does and when to use it) in the
+frontmatter. Put scripts and other files in the same folder, and refer to them by
+their path inside it. Nothing else needs changing: no catalog entry, no version.
+
+`.github/workflows/add-skill.yml` does the same from the "Add a skill" issue form.
+The form's labels are parsed by `scripts/lib/skill-file.ts`, so change both together.
 
 ## Tech stack
 
@@ -24,7 +32,7 @@ static files. The site is published to GitHub Pages at
 | Language | TypeScript (strict) |
 | Styling | Tailwind CSS v3 |
 | Data | GitHub REST API v3 (build-time fetch) |
-| Deployment | GitHub Pages via `peaceiris/actions-gh-pages` |
+| Deployment | GitHub Pages via `actions/deploy-pages` |
 | Tests | Vitest for business-logic unit tests |
 
 ## Project layout
@@ -37,7 +45,7 @@ src/
 scripts/               # Tooling entrypoints + tooling business logic
 tests/                 # Unit tests organized separately from runtime modules
 .github/workflows/
-  deploy.yml           # CI: build -> out/ -> gh-pages branch
+  deploy.yml           # CI: build -> out/ -> GitHub Pages
 ```
 
 ## Design principles
@@ -76,7 +84,7 @@ tests/                 # Unit tests organized separately from runtime modules
 - Use those probes to confirm the primary page responds successfully and that critical linked assets, especially branding files and generated artifacts, resolve from the correct base path.
 - Treat browser inspection as helpful but not sufficient on its own; pair visual review with command-line verification so stale caches, broken asset paths, and publish mismatches are caught early.
 
-## Adding a new skill source repo
+## Listing another repository of skills
 
 Update `catalog.json`, not hard-coded arrays in application code.
 
@@ -111,8 +119,7 @@ For RSS feed inclusion:
 The upstream repo must expose skill directories either under `skills/` or at the repository
 root via `"skillsRoot": "."`, ship a Keep a Changelog style `CHANGELOG.md` if it should appear
 in RSS, and publish per-skill ZIP assets named `{skillName}-skill.zip` from releases so direct
-download links resolve correctly. Release workflows should still dispatch `plugin-updated` to
-`alisonaquinas/llm-skills`.
+download links resolve correctly.
 
 ## Updating plugin version pins
 
@@ -150,17 +157,9 @@ npm run build        # Outputs static files to out/
 npm run rss:generate -- out/rss.xml
 ```
 
-The `out/` directory is what gets deployed to GitHub Pages.
+The `out/` directory, including one ZIP per skill in `out/downloads/`, is what gets deployed to GitHub Pages.
 Set a `GITHUB_TOKEN` environment variable to avoid GitHub API rate limits
 during the build.
-
-## Git Workflow
-
-This repo uses **trunk-based development**. The developer works alone.
-
-- Commit directly to `main`. Do not create feature branches or open pull requests.
-- Push directly: `git push origin main`.
-- For releases, tag the commit on `main` and push the tag.
 
 ## Conventions
 
