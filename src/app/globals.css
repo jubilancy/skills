@@ -19,7 +19,7 @@ code {
 @layer base {
   h1,
   h2 {
-    @apply font-title italic;
+    @apply font-title;
   }
 
   :focus-visible {
@@ -27,8 +27,8 @@ code {
   }
 }
 
-/* Titles share one voice on every page, whatever weight a page asks for. */
+/* Instrument Serif has one weight; without this, browsers fake a bold. */
 h1,
 h2 {
-  font-weight: 500 !important;
+  font-weight: 400 !important;
 }

@@ -66,8 +66,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-body)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-        mono: ["var(--font-body)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-code)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
         title: ["var(--font-title)", "Georgia", "serif"],
       },
     },

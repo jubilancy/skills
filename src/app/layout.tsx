@@ -12,8 +12,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Newsreader } from "next/font/google";
-import localFont from "next/font/local";
+import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Footer from "@/components/Footer";
 import MobileHeaderMenu, { type MobileHeaderMenuItem } from "@/components/MobileHeaderMenu";
 import StructuredData from "@/components/StructuredData";
@@ -30,23 +29,19 @@ import {
 } from "@/lib/seo";
 import { getThemeBootstrapScript } from "@/lib/theme";
 
-/** Body face, shared with glosse.me and notes.glosse.me. */
-const luxiMono = localFont({
-  src: [
-    { path: "../fonts/luximr.ttf", weight: "400", style: "normal" },
-    { path: "../fonts/luximb.ttf", weight: "700", style: "normal" },
-  ],
-  variable: "--font-body",
-  display: "swap",
-});
+/** Body face. */
+const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
-/** Title face, shared with notes.glosse.me. */
-const newsreader = Newsreader({
+/** Title face. It has a single weight. */
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  style: "italic",
+  weight: "400",
   variable: "--font-title",
   display: "swap",
 });
+
+/** Code face. */
+const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 
 /**
  * Static metadata used by Next.js during build and export.
@@ -128,7 +123,7 @@ const MOBILE_MENU_ITEMS: MobileHeaderMenuItem[] = [
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${luxiMono.variable} ${newsreader.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable}`}>
       <body suppressHydrationWarning className="min-h-screen overflow-x-hidden font-sans text-gray-950 dark:text-gray-100">
         <a
           href="#main-content"
