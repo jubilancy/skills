@@ -77,7 +77,7 @@ export default async function HomePage() {
         </div>
         {ownSkills.length === 0 ? (
           <p className="py-6 text-gray-600 dark:text-gray-300">
-            Nothing here yet. Add a skill and it shows up in a few minutes.
+            Nothing here yet. Drop in a zip, a folder or a SKILL.md and it shows up in a few minutes.
           </p>
         ) : (
           <ul>

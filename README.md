@@ -4,22 +4,17 @@ Skills for Claude, and the site that lists them: <https://notes.glosse.me/skills
 
 ## Add a skill
 
-**With the form.** Open [Add a skill](https://github.com/jubilancy/skills/issues/new?template=add-skill.yml), paste a `SKILL.md` or just the instructions, and submit. The skill is saved to `skills/`, the site rebuilds, and the issue closes itself. If something is missing, a comment says what to fix.
+Open the [drop box](https://github.com/jubilancy/skills/upload/main/inbox), drag in any mix of these, and press **Commit changes**:
 
-**With a folder.** For a skill that has scripts or other files, open [`skills/`](https://github.com/jubilancy/skills/tree/main/skills), choose **Add file > Upload files**, drag the folder in, and commit. The folder needs a file named exactly `SKILL.md`:
+- a zip of one skill or many
+- a standalone `SKILL.md`, or any other `.md` file
+- a skill's folder
 
-```markdown
----
-name: my-skill
-description: What it does. Use when I ask for it.
----
+Each one is unpacked into `skills/` and is on the site a few minutes later. Anything that can't be read stays in [`inbox/`](inbox), and GitHub emails you the reason.
 
-The instructions.
-```
+You can also ask Claude to add a skill, in a session that has this repository.
 
-**With Claude.** In a session that has this repository, ask Claude to add the skill.
-
-To change a skill, use **Edit** on its page, or submit the form again with the same name. To remove one, delete its folder in `skills/`.
+To change a skill, use **Edit** on its page, or upload it again with the same name. To remove one, delete its folder in `skills/`.
 
 ## Change the site
 
@@ -36,9 +31,7 @@ Fonts are set in [`src/app/layout.tsx`](src/app/layout.tsx).
 
 ## Turn it on (once)
 
-1. **Actions** tab: enable workflows. GitHub turns them off on new forks.
-2. **Settings > Pages**: set **Source** to **GitHub Actions**.
-3. **Settings > General > Features**: tick **Issues**, which the form needs.
+In **Settings > Pages**, set **Source** to **GitHub Actions**.
 
 ## Use the skills
 

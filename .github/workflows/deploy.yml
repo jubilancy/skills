@@ -20,9 +20,14 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      problems: ${{ steps.inbox.outputs.problems }}
 
     steps:
+      # The newest commit, not the one that started this run, so uploads made meanwhile are included.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
@@ -30,6 +35,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Move uploads from inbox/ into skills/
+        id: inbox
+        run: npx tsx scripts/unpack-inbox.ts
 
       # postbuild also packs the skill ZIPs and regenerates both marketplace files.
       - name: Build static export
@@ -44,17 +53,20 @@ jobs:
         with:
           path: out
 
-      # Lets catalog.json be edited in the browser: the files generated from it follow along.
-      - name: Commit regenerated marketplace files
+      # Also saves the files generated from catalog.json, so it can be edited in the browser.
+      - name: Commit new skills and regenerated files
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add .claude-plugin/marketplace.json .agents/plugins/marketplace.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Regenerate marketplace files from catalog.json"
-            git pull --rebase
-            git push
-          fi
+          git add skills inbox .claude-plugin/marketplace.json .agents/plugins/marketplace.json
+          git diff --staged --quiet && exit 0
+          git commit -m "${MESSAGE:-Regenerate marketplace files from catalog.json}"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+          done
+          exit 1
+        env:
+          MESSAGE: ${{ steps.inbox.outputs.message }}
 
   deploy:
     needs: build
@@ -65,3 +77,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Runs last, so one bad upload never holds back the others. Failing makes GitHub send an email.
+  report:
+    name: Uploads that couldn't be added
+    needs: [build, deploy]
+    if: needs.build.outputs.problems
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          jq -r '.[] | gsub("[\r\n]"; " ") | "::error::" + .' <<< "$PROBLEMS"
+          exit 1
+        env:
+          PROBLEMS: ${{ needs.build.outputs.problems }}

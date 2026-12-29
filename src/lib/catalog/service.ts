@@ -51,5 +51,5 @@ export function getPluginRepoUrl(plugin: PluginConfig): string {
   return `https://github.com/${plugin.owner}/${plugin.repo}`;
 }
 
-/** GitHub form that adds a skill to this repository. */
-export const ADD_SKILL_URL = `${MARKETPLACE.githubUrl}/issues/new?template=add-skill.yml`;
+/** GitHub upload page for inbox/, where new skills are dropped. */
+export const ADD_SKILL_URL = `${MARKETPLACE.githubUrl}/upload/main/inbox`;

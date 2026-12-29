@@ -1,55 +1,36 @@
 /**
- * Unit tests for turning an "Add a skill" issue into a SKILL.md file.
+ * Unit tests for the SKILL.md rules applied to uploads.
  */
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseSkillFile } from "@/lib/skills";
-import { buildSkillFromIssue, findSkillProblems, slugifySkillName } from "../../../scripts/lib/skill-file";
+import { findSkillProblems, normalizeSkillFile, slugifySkillName } from "../../../scripts/lib/skill-file";
 
-/** Mirrors the body GitHub generates from add-skill.yml. */
-function issue(skill: string, name = "_No response_", when = "_No response_"): string {
-  return `### Skill\n\n${skill}\n\n### Name\n\n${name}\n\n### When should Claude use it?\n\n${when}`;
-}
+const FILE = "---\nname: my-skill\ndescription: Does a thing: well.\nlicense: MIT\n---\n\n# My skill\n\nSteps.\n";
 
-const FILE = "---\nname: my-skill\ndescription: Does a thing: well.\nlicense: MIT\n---\n\n# My skill\n\n### Name\n\nA heading like the form's.";
-
-describe("buildSkillFromIssue", () => {
-  it("keeps a pasted SKILL.md exactly, even with headings that match the form", () => {
-    expect(buildSkillFromIssue(issue(FILE))).toEqual({ name: "my-skill", content: `${FILE}\n` });
+describe("normalizeSkillFile", () => {
+  it("leaves a valid file exactly as it is", () => {
+    expect(normalizeSkillFile(FILE, "other")).toEqual({ name: "my-skill", content: FILE, guessedDescription: false });
   });
 
-  it("unwraps a file pasted inside a code fence and handles Windows line endings", () => {
-    const body = issue("````markdown\n" + FILE + "\n````").replaceAll("\n", "\r\n");
-    expect(buildSkillFromIssue(body)).toEqual({ name: "my-skill", content: `${FILE}\n` });
+  it("fixes an invalid name and keeps the other fields", () => {
+    const { name, content } = normalizeSkillFile(FILE.replace("my-skill", "My Skill"), "");
+    expect(name).toBe("my-skill");
+    expect(parseSkillFile(content).fields).toEqual({ name, description: "Does a thing: well.", license: "MIT" });
   });
 
-  it("builds frontmatter from the short answers", () => {
-    const { name, content } = buildSkillFromIssue(issue("Do this.", "My Café List!", 'Say "hi": always.\nUse it.'));
-    expect(name).toBe("my-cafe-list");
-    expect(parseSkillFile(content)).toEqual({
-      fields: { name: "my-cafe-list", description: 'Say "hi": always. Use it.' },
-      body: "Do this.\n",
-    });
-  });
-
-  it("lets the form rename a pasted file and keeps its other fields", () => {
-    const { content } = buildSkillFromIssue(issue(FILE, "other"));
-    expect(parseSkillFile(content).fields).toEqual({ name: "other", description: "Does a thing: well.", license: "MIT" });
+  it("fills in a missing name and description, and says so", () => {
+    const result = normalizeSkillFile("# Mood board\n\nCollect \"nice\"\nimages.\n\nMore.", "");
+    expect(result).toMatchObject({ name: "mood-board", guessedDescription: true });
+    expect(parseSkillFile(result.content).fields.description).toBe('Collect "nice" images.');
   });
 
   it("never produces a path outside skills/", () => {
-    expect(buildSkillFromIssue(issue("x", "../../.github/x", "y")).name).toBe("github-x");
+    expect(normalizeSkillFile("---\nname: ../../.github/x\n---\nBody", "").name).toBe("github-x");
   });
 
-  it("says what is missing", () => {
-    expect(() => buildSkillFromIssue(issue("Do this.", "a"))).toThrow("description");
-    expect(() => buildSkillFromIssue(issue("Do this.", "!!", "b"))).toThrow("name");
-    expect(() => buildSkillFromIssue("hello")).toThrow("form");
-  });
-
-  it("uses the same labels, in the same order, as the form", () => {
-    const form = readFileSync(".github/ISSUE_TEMPLATE/add-skill.yml", "utf-8");
-    expect([...form.matchAll(/label: (.+)/g)].map((match) => match[1])).toEqual(["Skill", "Name", "When should Claude use it?"]);
+  it("explains files it can't use", () => {
+    expect(() => normalizeSkillFile("---\nname: a\n---\n", "a")).toThrow("no instructions");
+    expect(() => normalizeSkillFile("Just text", "")).toThrow("needs a name");
   });
 });
 
@@ -63,6 +44,6 @@ describe("findSkillProblems", () => {
 
 describe("slugifySkillName", () => {
   it("makes a valid folder name", () => {
-    expect(slugifySkillName("  Eliana's  Big_List ")).toBe("elianas-big-list");
+    expect(slugifySkillName("  Eliana's  Café_List ")).toBe("elianas-cafe-list");
   });
 });

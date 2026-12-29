@@ -21,8 +21,9 @@ digits and hyphens) and `description` (what it does and when to use it) in the
 frontmatter. Put scripts and other files in the same folder, and refer to them by
 their path inside it. Nothing else needs changing: no catalog entry, no version.
 
-`.github/workflows/add-skill.yml` does the same from the "Add a skill" issue form.
-The form's labels are parsed by `scripts/lib/skill-file.ts`, so change both together.
+eliana adds skills by uploading zips, folders or markdown files to `inbox/`.
+`deploy.yml` runs `scripts/unpack-inbox.ts` before each build, which moves them into
+`skills/` and commits the result.
 
 ## Tech stack
 
